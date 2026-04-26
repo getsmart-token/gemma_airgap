@@ -1,16 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap');
 
 :root {
-  --bg-color: #050505;
-  --bg-gradient: linear-gradient(135deg, #050505 0%, #111116 100%);
-  --surface-bg: rgba(20, 20, 25, 0.6);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --text-main: #e2e8f0;
-  --text-muted: #94a3b8;
-  --neon-accent: #00f0ff;
-  --neon-glow: rgba(0, 240, 255, 0.5);
-  --neon-secondary: #ff003c;
-  --offline-color: #f59e0b;
+  --bg-color: #0A120A;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% 0, rgba(22, 163, 74, 0.12), #0A120A);
+  --surface-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --text-main: #FFFFFF;
+  --text-muted: rgba(255, 255, 255, 0.6);
+  --neon-accent: #16A34A;
+  --neon-glow: rgba(22, 163, 74, 0.4);
+  --neon-secondary: #22C55E;
+  --offline-color: #F59E0B;
 }
 
 * {
@@ -20,7 +20,7 @@
 }
 
 body {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Inter', sans-serif;
   background: var(--bg-gradient);
   background-color: var(--bg-color);
   color: var(--text-main);
