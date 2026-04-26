@@ -1,73 +1,51 @@
-# React + TypeScript + Vite
+# Gemma Edge: Resistance Terminal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The **Gemma Edge: Resistance Terminal** is a hybrid conversational AI web application featuring seamlessly dynamic Cloud and Offline (Local) processing. This project was specifically designed to utilize the aesthetics and CSS scheme of [GetsToken](https://getstoken.org/) while serving as an educational environment for 10 unique AI cyber-modules.
 
-Currently, two official plugins are available:
+## The Objective
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+This project provides a single, floating **"Agent Button"** interface within an otherwise normal React Single Page App. Clicking the Agent Button invokes a fully-featured chat UI.
 
-## React Compiler
+Depending on the module selected, the application routes the user's prompt either to a low-latency Cloud interface or switches to a completely air-gapped, browser-based Local Execution model.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Cloud Mode (Modules 1-4, 6-10):** Uses `@google/generative-ai` for lightning-fast inference on Gemini/Gemma endpoints.
+- **Local/Offline Mode (Module 5: The Neon Ninja):** Leverages `@mediapipe/tasks-genai` and `LlmInference` via WebGPU. When selected, the UI downloads a lightweight `.litertlm` or `.bin` Gemma model into the browser's IndexedDB. The app can then process natural language completely offline.
 
-## Expanding the ESLint configuration
+## Example Interaction & Workflow
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Here is the standard workflow demonstrated in our test environment:
+1. **Launch the Node environment** via `npm run dev`.
+2. **Access the Web App** at `http://localhost:5173`.
+3. **Open the Terminal** by clicking the pulsing green Resistance agent icon on the bottom right.
+4. **Select Module 1:** "The Tech Shaman" from the drop-down selector.
+5. **Issue a Prompt:** Enter the command: *"Generate my unique Resistance Call-Sign"*.
+6. **Interaction:** The AI dynamically responds using the context of Module 1, formatted in our gets-token standard style with green highlights and a dark, radial backdrop.
+7. **Offline Transition (Module 5):** When selecting "The Neon Ninja" from the list, the UI badge physically transitions to `[WifiOff] Air-Gapped / Caching Model...` visually confirming the true edge-transition has occurred.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Setup Instructions
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1. **Install Dependencies:**
+   ```bash
+   npm install
+   ```
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+2. **Set API Keys:**
+   Create a `.env` file in the root directory (one is already populated locally):
+   ```env
+   VITE_GEMINI_API_KEY=YOUR_AI_STUDIO_KEY_HERE
+   ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+3. **Start Development Server:**
+   ```bash
+   npm run dev
+   ```
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+4. **Change Offline Model (Optional):**
+   Within `src/services/LocalAgent.ts`, define your custom model bucket mapping on line 6 (`MODEL_URL`) if you wish to serve a different `.litertlm` weights file.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Tech Stack
+- React + TypeScript
+- Vite
+- Google Generative AI (Cloud SDK)
+- Google MediaPipe Tasks GenAI (Edge SDK)
+- Standard CSS variables utilizing GetsToken branding (Inter fonts, `#16A34A` and `#0A120A`).
