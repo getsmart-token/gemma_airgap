@@ -201,11 +201,11 @@ export const initLocalAgent = async (
   return initInFlight;
 };
 
-/** Random 3-char hash from an unambiguous alphabet (no 0/O/1/I confusion). */
+/** Random 8-char hash from an unambiguous alphabet (no 0/O/1/I confusion). */
 const generateOfflineHash = (): string => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let out = '';
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 8; i++) {
     out += chars[Math.floor(Math.random() * chars.length)];
   }
   return out;
