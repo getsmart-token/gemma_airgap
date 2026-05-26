@@ -10,13 +10,13 @@ function App() {
       <div className="grid-overlay"></div>
       
       <main className="hero">
-        <h1>Agent Button</h1>
+        <h1>Gemma AirGap Agent</h1>
         <p>
-          Welcome to the Resistance. Switch between fast Cloud-based AI and 
-          completely air-gapped Local AI for secure computing operations.
+          Switch between fast Cloud AI (Gemma 4 via Google) and a completely
+          air-gapped Local model running on your device — no data leaves your browser.
         </p>
         <div style={{ marginTop: '2rem', color: 'var(--text-muted)' }}>
-          Click the glowing button to connect to the terminal.
+          Click the glowing button to open the terminal.
         </div>
       </main>
 

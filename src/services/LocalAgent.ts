@@ -2,34 +2,29 @@ import { FilesetResolver, LlmInference } from '@mediapipe/tasks-genai';
 import { buildSystemPrompt, buildGemmaPrompt } from '../prompts/buildSystemPrompt';
 
 /**
- * Model URL — official sources per @mediapipe/tasks-genai docs:
- * https://www.npmjs.com/package/@mediapipe/tasks-genai
+ * Model URL — Gemma 4 E2B int4-quantized LiteRT model (~1.5 GB).
  *
- * NOTE on `gemma-4-31b-it`: a 31B-param model is ~16 GB and is NOT runnable
- * in-browser. That model is hosted-only via the Gemini API. The largest
- * browser-runnable Gemma is currently Gemma 4 E4B (~4 GB). Default below is
- * Gemma 4 E2B (~1.5 GB) which is the smallest browser-optimized variant.
+ * Default points to the public Google AI Edge CDN (no login, no license gate,
+ * CORS-open). Override with VITE_LOCAL_MODEL_URL to self-host for fastest
+ * same-origin delivery:
  *
- * IMPORTANT — anonymous HuggingFace fetches will get 401/403 because Gemma
- * requires license acceptance. For production, self-host the .task file:
- *
- *   1. Sign in to HuggingFace and accept Gemma's license.
- *   2. Download the file from one of the links below.
- *   3. Drop it in this project's `public/models/` folder.
- *   4. Set in your .env file:
+ *   1. Download the .task file from one of the sources below.
+ *   2. Drop it in this project's `public/models/` folder.
+ *   3. Set in your .env file:
  *        VITE_LOCAL_MODEL_URL=/models/gemma-4-E2B-it-web.task
- *      Vite serves it same-origin — no CORS, no auth, fully reliable.
  *
- * Alternative browser-ready models (also need acceptance + self-hosting):
- *   - Gemma 4 E4B (larger, higher quality):
+ * NOTE on large variants: 27B+ param models are NOT runnable in-browser.
+ * Use the Gemini API for those. The largest browser-runnable Gemma is E4B (~4 GB).
+ *
+ * Alternative browser-ready models:
+ *   - Gemma 4 E4B (larger, ~4 GB, higher quality) via HuggingFace*:
  *     https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it-web.task
- *   - Gemma 3n E2B (multimodal, smaller):
+ *   - Gemma 3n E2B (multimodal) via HuggingFace*:
  *     https://huggingface.co/google/gemma-3n-E2B-it-litert-lm/resolve/main/gemma-3n-E2B-it-int4-Web.litertlm
- *   - Gemma 3n E4B (multimodal, larger):
- *     https://huggingface.co/google/gemma-3n-E4B-it-litert-lm/resolve/main/gemma-3n-E4B-it-int4-Web.litertlm
+ *   * HuggingFace sources require Gemma license acceptance while signed in.
  */
 const DEFAULT_MODEL_URL =
-  'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it-web.task';
+  'https://storage.googleapis.com/jmstore/kaggleweb/grader/g4e2b-it.task';
 const MODEL_URL =
   (import.meta.env.VITE_LOCAL_MODEL_URL as string | undefined)?.trim() ||
   DEFAULT_MODEL_URL;
@@ -89,9 +84,9 @@ export const downloadLocalModel = async (
     response = await fetch(MODEL_URL);
   } catch (e: any) {
     throw new Error(
-      `Couldn't reach the model host. Check your internet, or self-host: ` +
-        `download the .task file from HuggingFace (accept Gemma's license first), ` +
-        `drop it in /public/models/, and set VITE_LOCAL_MODEL_URL=/models/<file>.task. ` +
+      `Couldn't reach the model host. Check your internet connection. ` +
+        `To self-host: drop the .task file in /public/models/ and set ` +
+        `VITE_LOCAL_MODEL_URL=/models/<file>.task in your .env. ` +
         `(Network error: ${e?.message || e})`,
     );
   }
@@ -99,17 +94,17 @@ export const downloadLocalModel = async (
   if (!response.ok || !response.body) {
     if (response.status === 401 || response.status === 403) {
       throw new Error(
-        `Model download blocked (${response.status}). The default URL points at ` +
-          `HuggingFace, which requires accepting Gemma's license while signed in. ` +
-          `Fix: download the .task file manually from HuggingFace, drop it in ` +
-          `/public/models/, and set VITE_LOCAL_MODEL_URL=/models/<file>.task.`,
+        `Model download blocked (${response.status}). ` +
+          `If using a HuggingFace URL, you must accept Gemma's license while signed in. ` +
+          `Fix: download the .task file manually, drop it in /public/models/, ` +
+          `and set VITE_LOCAL_MODEL_URL=/models/<file>.task.`,
       );
     }
     if (response.status === 404) {
       throw new Error(
-        `Model not found at ${MODEL_URL} (404). The official URL may have moved — ` +
+        `Model not found at ${MODEL_URL} (404). The CDN URL may have changed — ` +
           `check https://www.npmjs.com/package/@mediapipe/tasks-genai for the ` +
-          `current list, then update VITE_LOCAL_MODEL_URL.`,
+          `current list, or self-host via /public/models/ and VITE_LOCAL_MODEL_URL.`,
       );
     }
     throw new Error(

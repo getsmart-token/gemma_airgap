@@ -4,14 +4,17 @@ import { buildSystemPrompt, buildGemmaPrompt } from '../prompts/buildSystemPromp
 const apiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
 
 /**
- * Default: gemini-2.5-flash — fast, clean instruction-following.
- * Override via VITE_GEMINI_MODEL to use hosted Gemma:
- *   gemma-4-26b-a4b-it  (MoE, smaller active params)
- *   gemma-4-31b-it      (dense, higher quality)
+ * Default: gemma-4-26b-a4b-it — Gemma 4 MoE model via the Gemini API.
+ * Override via VITE_GEMINI_MODEL:
+ *   gemma-4-27b-it      (dense, higher quality)
+ *   gemini-2.5-flash    (Gemini fallback, faster for non-Gemma use)
  * Docs: https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api
+ *
+ * NOTE: Gemma 4 thinking is OFF by default — do NOT send thinkingConfig.
+ * Gemini 2.5+ needs thinkingBudget: 0 to disable thinking explicitly.
  */
 const cloudModelId =
-  import.meta.env.VITE_GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  import.meta.env.VITE_GEMINI_MODEL?.trim() || 'gemma-4-26b-a4b-it';
 
 const ai = new GoogleGenAI({ apiKey });
 

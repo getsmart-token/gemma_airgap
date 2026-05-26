@@ -1,51 +1,122 @@
-# Gemma Edge: Resistance Terminal
+# Gemma AirGap Agent
 
-The **Gemma Edge: Resistance Terminal** is a hybrid conversational AI web application featuring seamlessly dynamic Cloud and Offline (Local) processing. This project was specifically designed to utilize the aesthetics and CSS scheme of [GetsToken](https://getstoken.org/) while serving as an educational environment for 10 unique AI cyber-modules.
+The **Gemma AirGap Agent** is a hybrid conversational AI web application that seamlessly switches between Cloud and fully Air-Gapped Local (on-device) processing. It powers the AI terminal at [getstoken.org/agent](https://getstoken.org/agent) — part of the free **GetSmart Token** education platform by [Digital Financial Aid Corporation](https://getstoken.org) (501(c)(3)).
 
-## The Objective
+## What It Does
 
-This project provides a single, floating **"Agent Button"** interface within an otherwise normal React Single Page App. Clicking the Agent Button invokes a fully-featured chat UI.
+A single floating **Agent Button** launches a full chat terminal. Depending on the module selected, the app routes your prompt either to a fast cloud endpoint or switches to a completely air-gapped, browser-based Gemma 4 model running locally via WebGPU — no data leaves the device.
 
-Depending on the module selected, the application routes the user's prompt either to a low-latency Cloud interface or switches to a completely air-gapped, browser-based Local Execution model.
+- **Cloud Mode (Modules 1–4, 6–10):** Proxied through the `/api/chat` Edge route using the Gemini API (`gemma-4-26b-a4b-it` by default). API key stays server-side — never in the client bundle.
+- **Local / Air-Gapped Mode (Module 5 — The Neon Ninja):** Downloads Gemma 4 E2B (int4-quantized, ~1.5 GB) into the browser's Cache API via `@mediapipe/tasks-genai` and WebGPU. Once cached the model runs fully offline. The UI badge transitions to `[WifiOff] Air-Gapped` to confirm the edge switch.
 
-- **Cloud Mode (Modules 1-4, 6-10):** Uses `@google/generative-ai` for lightning-fast inference on Gemini/Gemma endpoints.
-- **Local/Offline Mode (Module 5: The Neon Ninja):** Leverages `@mediapipe/tasks-genai` and `LlmInference` via WebGPU. When selected, the UI downloads a lightweight `.litertlm` or `.bin` Gemma model into the browser's IndexedDB. The app can then process natural language completely offline.
+## The 10 CitiZen Modules
 
-## Example Interaction & Workflow
+| # | CitiZen | Skill Focus | Mode |
+|---|---------|-------------|------|
+| 1 | The Tech Shaman | Local AI · Privacy | Cloud |
+| 2 | The Cypher-Nomad | Sovereign Identity · Base Network | Cloud |
+| 3 | The Prompt Whisperer | Edge AI Prompting · Cryptography | Cloud |
+| 4 | The Urban Samurai | On-Chain Transparency · BaseScan | Cloud |
+| 5 | The Neon Ninja | Air-Gapped AI · Offline Security | **Local** |
+| 6 | The Solar Monk | AI Hallucinations · Truth Detection | Cloud |
+| 7 | The Tech-Bazaar Trader | NFTs vs Liquid Tokens | Cloud |
+| 8 | The Steampunk Scrapper | AI Personas · Math Concepts | Cloud |
+| 9 | The Street Artist | DeFi Micro-Transactions | Cloud |
+| 10 | The Prime | AI Agent Creation · Community Impact | Cloud |
 
-Here is the standard workflow demonstrated in our test environment:
-1. **Launch the Node environment** via `npm run dev`.
-2. **Access the Web App** at `http://localhost:5173`.
-3. **Open the Terminal** by clicking the pulsing green Resistance agent icon on the bottom right.
-4. **Select Module 1:** "The Tech Shaman" from the drop-down selector.
-5. **Issue a Prompt:** Enter the command: *"Generate my unique Resistance Call-Sign"*.
-6. **Interaction:** The AI dynamically responds using the context of Module 1, formatted in our gets-token standard style with green highlights and a dark, radial backdrop.
-7. **Offline Transition (Module 5):** When selecting "The Neon Ninja" from the list, the UI badge physically transitions to `[WifiOff] Air-Gapped / Caching Model...` visually confirming the true edge-transition has occurred.
+## Workflow
 
-## Setup Instructions
+1. Open the terminal at [getstoken.org/agent](https://getstoken.org/agent) (or run locally — see below).
+2. Select a module from the drop-down.
+3. Enter a prompt — e.g. *"Generate my unique Resistance Call-Sign"* for Module 1.
+4. Select **Module 5 (The Neon Ninja)** to trigger local model download and air-gapped mode.
 
-1. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+## Local Development
 
-2. **Set API Keys:**
-   Create a `.env` file in the root directory (one is already populated locally):
-   ```env
-   VITE_GEMINI_API_KEY=YOUR_AI_STUDIO_KEY_HERE
-   ```
+```bash
+git clone https://github.com/getsmart-token/gemma_airgap.git
+cd gemma_airgap
+npm install
+cp .env.example .env        # or create .env manually
+npm run dev                 # http://localhost:5173
+```
 
-3. **Start Development Server:**
-   ```bash
-   npm run dev
-   ```
+### Environment Variables
 
-4. **Change Offline Model (Optional):**
-   Within `src/services/LocalAgent.ts`, define your custom model bucket mapping on line 6 (`MODEL_URL`) if you wish to serve a different `.litertlm` weights file.
+```env
+# Required for cloud modules
+VITE_GEMINI_API_KEY=YOUR_GOOGLE_AI_STUDIO_KEY
+
+# Optional overrides
+VITE_GEMINI_MODEL=gemma-4-26b-a4b-it   # default cloud model
+VITE_LOCAL_MODEL_URL=/models/gemma-4-E2B-it-web.task  # self-host the local model (recommended)
+```
+
+### Self-Hosting the Local (Air-Gap) Model
+
+The default `VITE_LOCAL_MODEL_URL` points to HuggingFace, which requires Gemma license acceptance. For reliable local development:
+
+1. Accept the [Gemma license](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) on HuggingFace while signed in.
+2. Download `gemma-4-E2B-it-web.task` (~1.5 GB).
+3. Place it in `public/models/gemma-4-E2B-it-web.task`.
+4. Set `VITE_LOCAL_MODEL_URL=/models/gemma-4-E2B-it-web.task` in your `.env`.
+
+This serves the model same-origin — no CORS, no auth issues.
+
+Alternative browser-runnable models:
+- **Gemma 4 E4B** (~4 GB, higher quality): `https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it-web.task`
+- **Gemma 3n E2B** (multimodal): `https://huggingface.co/google/gemma-3n-E2B-it-litert-lm/resolve/main/gemma-3n-E2B-it-int4-Web.litertlm`
 
 ## Tech Stack
-- React + TypeScript
-- Vite
-- Google Generative AI (Cloud SDK)
-- Google MediaPipe Tasks GenAI (Edge SDK)
-- Standard CSS variables utilizing GetsToken branding (Inter fonts, `#16A34A` and `#0A120A`).
+
+| Layer | Technology |
+|---|---|
+| UI Framework | React 19 + TypeScript |
+| Build Tool | Vite |
+| Cloud AI | Google Gemini API (`gemma-4-26b-a4b-it` via REST) |
+| Local AI | `@mediapipe/tasks-genai` · LiteRT · WebGPU |
+| Styling | CSS variables · GetsToken branding (`#16A34A`, `#0A120A`, Inter) |
+
+## Architecture Notes
+
+- **API key security:** Cloud calls are proxied through the Next.js `/api/chat` Edge route on the main site — the `VITE_GEMINI_API_KEY` is only needed for standalone local dev. In production the key never reaches the client bundle.
+- **Thinking budget:** Gemma 4 cloud (`gemma-4-26b-a4b-it`) has thinking OFF by default — no `thinkingConfig` is sent. Gemini 2.5+ gets `thinkingBudget: 0` explicitly to prevent silent token consumption.
+- **Offline hash:** Module 5 sessions append a unique `#OFFLINE-HASH-XXXXXXXX` to every reply, cryptographically confirming the response was generated on-device.
+- **Transcript windowing:** A 3 000-token sliding window preserves the system prompt and drops the oldest conversation turns to avoid context overflow.
+
+## Repository Structure
+
+```
+gemma_airgap/
+├── src/
+│   ├── components/
+│   │   ├── AgentButton.tsx   # Floating pulsing button
+│   │   └── ChatUI.tsx        # Full chat terminal UI
+│   ├── data/
+│   │   └── modules.ts        # Module definitions (CitiZens, prompts, modes)
+│   ├── prompts/
+│   │   └── buildSystemPrompt.ts
+│   ├── services/
+│   │   ├── CloudAgent.ts     # Gemini API multi-turn chat
+│   │   └── LocalAgent.ts     # MediaPipe/LiteRT on-device inference
+│   ├── App.tsx
+│   └── main.tsx
+├── public/
+│   └── models/               # Place self-hosted .task file here
+├── index.html
+└── vite.config.ts
+```
+
+## Related Repositories
+
+- **Main site:** [getsmart-token/getsmart-web](https://github.com/getsmart-token/getsmart-web) — Next.js 15 on Cloudflare Pages
+- **Help docs:** [getsmart-token/gs_help_int](https://github.com/getsmart-token/gs_help_int) — Hugo documentation site
+
+## About GetSmart Token
+
+GetSmart is operated by **Digital Financial Aid Corporation**, a 501(c)(3) nonprofit (EIN 88-3868816), providing free independent education and verified skill credentials to workers and learners worldwide. $GETS tokens are non-tradable utility tokens issued on the Base network (Coinbase) to record educational achievement.
+
+- Website: [getstoken.org](https://getstoken.org)
+- Agent demo: [getstoken.org/agent](https://getstoken.org/agent)
+- Course: [getstoken.org/course](https://getstoken.org/course)
+- Contact: [hello@getstoken.org](mailto:hello@getstoken.org)
